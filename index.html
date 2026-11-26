@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>記帳</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="記帳">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-512.png">
+<style>
+  html, body { margin: 0; height: 100%; background: #111; color: #eee; font: 16px -apple-system, system-ui, sans-serif; }
+  iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; }
+  form { max-width: 420px; margin: 18vh auto 0; padding: 0 16px; }
+  input { width: 100%; box-sizing: border-box; font-size: 16px; padding: 12px; border-radius: 10px; border: 1px solid #444; background: #222; color: #eee; }
+  button { margin-top: 12px; width: 100%; padding: 12px; font-size: 16px; border: 0; border-radius: 10px; background: #3fc59d; color: #000; }
+  p { color: #aaa; font-size: 14px; line-height: 1.5; }
+</style>
+</head>
+<body>
+<script>
+// 記帳網頁（LedgerHook）嘅網址；token 唔放喺呢個公開檔，第一次開時輸入，存喺呢部 iPhone
+var APP = 'https://script.google.com/macros/s/AKfycby4VNgb4hQY2tPKlhlq_15hUXw4T1mXIOFMC3MfuzhZl2a2PEpSzrpDSjTxy2ZKTZc/exec';
+function get() { try { return localStorage.getItem('lh_token') || ''; } catch (e) { return ''; } }
+function open_(t) {
+  document.body.innerHTML = '';
+  var f = document.createElement('iframe');
+  f.src = APP + '?t=' + encodeURIComponent(t);
+  f.allow = 'clipboard-write';
+  document.body.appendChild(f);
+}
+var t = get();
+if (t) open_(t);
+else {
+  document.write('<form id="f"><p>第一次用：貼入 LedgerHook 嘅 token（Apps Script → 專案設定 → 指令碼屬性 → LH_TOKEN）。只會存喺呢部手機。</p>' +
+    '<input id="t" autocomplete="off" autocapitalize="off" placeholder="token"><button>開始</button>' +
+    '<p>想換 token：喺網址後面加 #reset 再開。</p></form>');
+  document.getElementById('f').onsubmit = function (e) {
+    e.preventDefault();
+    var v = document.getElementById('t').value.trim();
+    if (!v) return;
+    try { localStorage.setItem('lh_token', v); } catch (err) {}
+    open_(v);
+  };
+}
+if (location.hash === '#reset') { try { localStorage.removeItem('lh_token'); } catch (e) {} location.replace(location.pathname); }
+</script>
+</body>
+</html>
