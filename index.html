@@ -18,11 +18,9 @@
   @media (prefers-color-scheme: dark) { :root { --bg: #0c0a09; --ink: #eee; --field: #222; --line: #444; } }
   html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 16px -apple-system, system-ui, sans-serif; }
   /* iframe 入面攞唔到 safe-area，所以喺外面留位：上面讓開狀態列，下面讓開 Home 條 */
-  /* iPhone 對 iframe 入面嘅捲動唔穩定：用外層 div 負責捲動（-webkit-overflow-scrolling），iframe 本身用全高 */
-  #box { position: fixed; left: 0; right: 0; top: env(safe-area-inset-top); bottom: 0;
-    overflow-y: scroll; -webkit-overflow-scrolling: touch; background: var(--bg); }
-  #box iframe { display: block; width: 100%; height: 100%; border: 0; background: var(--bg); }
-  #box::after { content: ''; display: block; height: env(safe-area-inset-bottom); }
+  /* 記帳網頁會話俾我哋佢有幾高，iframe 就用嗰個高度，由呢頁自己捲動（iPhone 喺 iframe 入面捲動會令撳掣錯位） */
+  #box { padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
+  #box iframe { display: block; width: 100%; height: 100vh; border: 0; background: var(--bg); }
   form { max-width: 420px; margin: 18vh auto 0; padding: 0 16px; }
   input { width: 100%; box-sizing: border-box; font-size: 16px; padding: 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--field); color: var(--ink); }
   button { margin-top: 12px; width: 100%; padding: 12px; font-size: 16px; border: 0; border-radius: 10px; background: #3fc59d; color: #000; }
@@ -40,10 +38,14 @@ function open_(t) {
   box.id = 'box';
   var f = document.createElement('iframe');
   f.src = APP + '?t=' + encodeURIComponent(t);
-  f.setAttribute('scrolling', 'yes');
+  f.setAttribute('scrolling', 'no');
   f.allow = 'clipboard-write';
   box.appendChild(f);
   document.body.appendChild(box);
+  window.addEventListener('message', function (e) {
+    var h = e.data && e.data.lhHeight;
+    if (/\.googleusercontent\.com$|^https:\/\/script\.google\.com$/.test(e.origin) && h > 200 && h < 20000) f.style.height = h + 'px';
+  });
 }
 var t = get();
 if (t) open_(t);
